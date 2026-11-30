@@ -18,6 +18,19 @@ Tested renderers:
 
 ---
 
+## 0.9.0: every car in Hot Pursuit, room for high-polygon cars, the intro movie in widescreen
+
+- **Every car can be picked for Hot Pursuit** (`pursuitAnyCar`, `[Gameplay]` section). The game greys out the Ferraris and the Mercedes when you pick a car for a pursuit. They can now be picked like any other car.
+- **Room for cars with many polygons** (`heapMb`, `frameBufferMb`; `[Fixes]` section). The official exe keeps all its data in a heap of 26 MB and builds each frame in a buffer of 2 MB. Cars with many polygons, or a full grid of detailed ones, ran one of the two out and the game crashed. The heap is now 64 MB and the frame buffer 8 MB, and both can be set higher.
+  - On VEG's exe the heap's size stays VEG's own setting, and the frame buffer is only changed when the setting asks for more than that exe has.
+- **Direct3D is the default renderer.** A new `HSFrameFix.ini` has `renderer=d3d`. An ini from an older version keeps its setting.
+- **The intro and the other movies in widescreen** (`wsMovies`):
+  - The intro, which the game starts at 640x480, came out as horizontal bands when the menus ran at another size. The movie player now draws into a 640x480 frame of its own, which is scaled to the menu area.
+  - Movies are drawn at the size the player was opened with, whatever the screen's size is by then.
+  - An interlaced movie's rows are each shown twice when scaled, so the black rows between them no longer come out uneven.
+- **Night lamps on Atlantica.** Its street lamps light the road, the pier's planks and the road past the glass buildings get the street lighting, and the glass walls give light.
+- **Crash log.** If the game crashes, the log now has the first faults with the module and address each happened at, and the registers. The command line the game was started with is logged too.
+
 ## 0.8.1: lit nights on the Need for Speed III tracks, a resolution list that holds, 4:3 loading screen
 
 - **Lit nights on the nine tracks from Need for Speed III** (`nightLamps`, `nightLampReach`, `nightScenery`; `[Graphics]` section). Hometown, Redrock Ridge, Atlantica, Rocky Pass, Country Woods, Lost Canyons, Aquatica, Summit and Empire City were pitch black at night outside the headlights: the game darkens them to a few percent of their daytime colours, and their lamps are only drawn as glows that light nothing. Light is now added to the track as it loads, the way HPFrameFix does it for the same tracks:

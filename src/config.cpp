@@ -113,7 +113,7 @@ static const char kIniText[] =
     ";   software = software renderer (softtria.dll)\n"
     ";   voodoo or voodoo2 = 3dfx Glide (voodoo2a.dll)\n"
     ";   Empty = the Windows registry's setting (Direct3D if it has none)\n"
-    "renderer=\n"
+    "renderer=d3d\n"
     "\n"
     "; Folder the renderer DLLs are loaded from: a folder in the game folder, or a full\n"
     "; path. A DLL that isn't there is loaded from the game folder. Empty = the game folder\n"
@@ -185,6 +185,13 @@ static const char kIniText[] =
     "wsRaceHeight=0\n"
     "\n"
     "\n"
+    "[Gameplay]\n"
+    "\n"
+    "; The game keeps some cars out of Hot Pursuit: the Ferraris and the Mercedes are greyed\n"
+    "; out when you pick a car for one. 1 = every car can be picked. 0 = the game's own\n"
+    "pursuitAnyCar=1\n"
+    "\n"
+    "\n"
     "[Sound]\n"
     "\n"
     "; The game's own threads (main, sound, streaming) all run on one CPU core; its sound\n"
@@ -209,6 +216,14 @@ static const char kIniText[] =
     "; No test for free disk space at startup. On today's big disks the game's test goes\n"
     "; wrong and says \"Your hard drive has less than 1MB free space\". 0 = the game's test\n"
     "noDiskSpaceCheck=1\n"
+    "\n"
+    "; Cars with many polygons. The game crashes when the cars in a race have more\n"
+    "; polygons between them than its memory has room for: its heap is 26 MB and the\n"
+    "; buffer it builds each frame in is 2 MB. Both are made larger here, in MB.\n"
+    "; heapMb: 32 to 512. frameBufferMb: 4 to 64, and it comes out of the heap.\n"
+    "; VEG's exe sets its own heap, which is left to it. 0 = the game's own\n"
+    "heapMb=64\n"
+    "frameBufferMb=8\n"
     "\n"
     "\n"
     "[Portable]\n"
@@ -366,6 +381,9 @@ void LoadConfig() {
         else if (!_stricmp(key, "wsLoading"))         g_cfg.wsLoading = atoi(val);
         else if (!_stricmp(key, "ws32bit"))           g_cfg.ws32bit = atoi(val);
         else if (!_stricmp(key, "hitchLog"))          g_cfg.hitchLog = atoi(val);
+        else if (!_stricmp(key, "pursuitAnyCar"))     g_cfg.pursuitAnyCar = atoi(val);
+        else if (!_stricmp(key, "heapMb"))            g_cfg.heapMb = atoi(val);
+        else if (!_stricmp(key, "frameBufferMb"))     g_cfg.frameBufferMb = atoi(val);
         else if (!_stricmp(key, "nightLampsLog"))     g_cfg.nightLampsLog = atoi(val);
         else if (!_stricmp(key, "nightLampsLogKey"))  g_cfg.nightLampsLogKey = (int)strtol(val, nullptr, 0);
         else if (!_stricmp(key, "nightLamps"))        g_cfg.nightLamps = (float)atof(val);

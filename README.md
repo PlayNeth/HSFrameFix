@@ -80,6 +80,9 @@ Almost everything can be switched off or adjusted in `HSFrameFix.ini`.
 
 - **Glide's menu glow effects** also appear on Direct3D.
 - **Faster loading:** the loading bar is redrawn less often.
+- **Every car in Hot Pursuit:** the Ferraris and the Mercedes are no longer greyed out when you pick a car for a pursuit.
+- **Room for cars with many polygons:** the game's heap and the buffer it builds each frame in are larger, so add-on cars with many polygons, or a full grid of them, no longer crash it.
+- **Crash log:** if the game crashes, the log says where.
 - **Closing the window ends the game.** Alt+F4, the title-bar X or the window manager's close no longer leave the game running, or frozen, in the background. Quitting from the in-game menu is unchanged.
 
 ---
@@ -111,11 +114,14 @@ Almost everything can be switched off or adjusted in `HSFrameFix.ini`.
 | `nightLamps` | `1` | Night races on the Need for Speed III tracks: how bright their lamps light what's around them; `0` = the game's dark night. |
 | `nightLampReach` | `22` | How far a street lamp's light reaches, in metres. |
 | `nightScenery` | `1` | Night races on those tracks: light from windows, signs, tunnel lights and the like, the cities' street lighting, and the night sky's dim light on Aquatica; `0` = the lamps only. |
+| `pursuitAnyCar` | `1` | Every car can be picked for Hot Pursuit, the Ferraris and the Mercedes too; `0` = the game's own choice of cars. |
 | `closeExits` | `1` | Closing the window from outside ends the game. |
+| `heapMb` | `64` | The game's heap in MB (`32` to `512`; the game's own is 26), for cars with many polygons. VEG's exe keeps its own setting. `0` = left alone. |
+| `frameBufferMb` | `8` | The buffer each frame is built in, in MB (`4` to `64`; the game's own is 2). It comes out of the heap. `0` = left alone. |
 | `noCDCheck` | `1` | The game doesn't ask for its CD at startup (the official 4.50 exe does). |
 | `portableInstall` | `1` | The game finds its files from the folder its exe is in. No registry entries are needed (without them the game says "files are corrupted; please re-install"), and the game folder can be copied or moved. Music and movies are read from the game folder if `Data\Audio\Music` and `Data\Movies` are there, else from the CD drive the registry names. |
 | `language` | `english` | Used when the registry has no language: `english`, `german`, `french`, `spanish`, `italian`, `swedish`. |
-| `renderer` | empty | `d3d` (`d3da.dll`), `software` (`softtria.dll`), `voodoo` or `voodoo2` (both `voodoo2a.dll`). Empty = the registry's setting (`d3da.dll` if it has none). |
+| `renderer` | `d3d` | `d3d` (`d3da.dll`), `software` (`softtria.dll`), `voodoo` or `voodoo2` (both `voodoo2a.dll`). Empty = the registry's setting (`d3da.dll` if it has none). |
 | `alternatePixelCenter` | `1` | Direct3D only: every vertex is moved half a pixel up and left, so menus, HUD and text land exactly on the pixels and come out sharp. |
 | `gameThreadsOneCore` | `1` | The game's own threads (main, sound, streaming) run on one CPU core, which stops the sound crackling and popping on today's CPUs. The system's threads keep the other cores. |
 | `widenAffinity` | `1` | If the whole game was started on one core (`taskset`, a launcher option), it gets all cores back and only its own threads stay on one. Needs `gameThreadsOneCore=1`. |

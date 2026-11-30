@@ -336,56 +336,133 @@ asm(".text\n"
     "    call _WsLoadEnd\n"
     "    popal\n"
     "    ret\n");
-static void* g_lockInfo = nullptr; static DWORD g_lockRet = 0;
+// ---- movies: the locked frame ------------------------------------------------
+// lockwindow returns { bits, pitch, format, width, height, ... }. The movie
+// player locks the frame once when a movie starts (0x5807E0, back at 0x5807E9)
+// and builds its row tables from that lock's row length ([0x5C4498]); each
+// frame's lock (0x574000, back at 0x574011) then only updates the frame's
+// address and row length (player +0x20, +0x28). The intro starts while the
+// screen is still 640x480 (rows of 1280 bytes) and plays on after the menus'
+// mode is set, so its frames were written with the new rows' length but the
+// old tables, and came out as bands. While the menus are mapped the player is
+// given a 640x480 frame of its own instead of the screen, with rows as long as
+// the ones it took when the movie started, and at unlock that picture is
+// scaled to the menu area (wsMovies; 0: copied to the top left as it is).
+static const DWORD kMovieStartRet = 0x5807E9, kMovieFrameRet = 0x574011;
+static const int kMovieW = 636;                   // the last 4 columns of the picture are never written
+static void* g_lockReal = nullptr;                // the lock the renderer gave
+static BYTE  g_lockCopy[0x40];                    // the one handed to the movie player instead
+static bool  g_lockMovie = false;                 // this lock is a movie frame in the player's own buffer
+static BYTE* g_mvBuf = nullptr;                   // the player's own frame
+static size_t g_mvCap = 0;
+static int   g_mvPitch = 0;                       // its rows' length: the one the player took at the movie's start
+static int   g_mvBp = 2;                          // its bytes per pixel then
 static void* __stdcall WrLock() {
-    g_lockRet = (DWORD)__builtin_return_address(0);
+    DWORD ret = (DWORD)__builtin_return_address(0);
     void* p = g_tLock();
-    g_lockInfo = p;
-    return p;
-}
-// FMVs are copied in software into the top-left 640x480 of the locked frame;
-// scale that block in place to the menu area (from the bottom-right, so no
-// source pixel is overwritten before it is read) and blank the rest of it.
-static const int kMovieW = 636;   // the last 4 columns of the movie picture are never written
-static void ScaleLockedFrame() {
-    BYTE* bits = *(BYTE**)g_lockInfo; int pitch = *(int*)((BYTE*)g_lockInfo + 4);
-    if (!bits || pitch <= 0) return;
+    g_lockReal = p; g_lockMovie = false;
+    if (!p || IsBadReadPtr(p, sizeof(g_lockCopy))) return p;
+    bool start = ret == kMovieStartRet, frame = ret == kMovieFrameRet;
+    if (!start && !frame) return p;
     int bp = g_realBpp >= 24 ? 4 : 2;
-    if (pitch < g_realW * bp) return;
-    // the movie player writes a packed 640x480 picture (rows 640 pixels apart),
-    // not rows at the surface pitch
-    static BYTE* src = nullptr;
-    size_t srcN = (size_t)640 * 480 * bp;
-    if (!src) src = (BYTE*)malloc((size_t)640 * 480 * 4);
-    if (!src || (size_t)pitch * g_realH < srcN) return;
-    memcpy(src, bits, srcN);
+    if (start) { g_mvBp = bp; g_mvPitch = g_xf ? 640 * bp : *(int*)((BYTE*)p + 4); }   // what it takes now
+    if (start && g_mvBuf) memset(g_mvBuf, 0, g_mvCap);   // no rows left over from the last movie
+    if (!g_xf) return p;
+    if (*(int*)0x5C3928 != 640 || *(int*)0x5C392C != 480) {
+        static bool logged = false;
+        if (!logged) { logged = true; Logf("widescreen: a movie at %dx%d, not 640x480: left as it is\n", *(int*)0x5C3928, *(int*)0x5C392C); }
+        return p;
+    }
+    int pitch = g_mvPitch >= 640 * g_mvBp && g_mvPitch <= 4096 * 4 ? g_mvPitch : 640 * g_mvBp;
+    size_t need = (size_t)pitch * 480;
+    if (!g_mvBuf || g_mvCap < need) {
+        free(g_mvBuf); g_mvBuf = (BYTE*)calloc(need, 1); g_mvCap = g_mvBuf ? need : 0;
+        if (!g_mvBuf) return p;
+    }
+    g_mvPitch = pitch;
+    memcpy(g_lockCopy, p, sizeof(g_lockCopy));
+    *(BYTE**)g_lockCopy = g_mvBuf; *(int*)(g_lockCopy + 4) = pitch;
+    *(int*)(g_lockCopy + 0x0C) = 640; *(int*)(g_lockCopy + 0x10) = 480;
+    g_lockMovie = frame;                          // (at a movie's start it only reads the layout: nothing to show at its unlock)
+    static int logged = 0;
+    if (logged < 2) { logged++; Logf("widescreen: movie %s lock: its own 640x480 frame, rows of %d bytes (screen's %d)\n",
+                                     start ? "start" : "frame", pitch, *(int*)((BYTE*)p + 4)); }
+    return g_lockCopy;
+}
+// one pixel of the player's frame in the screen's format
+static inline DWORD MvPixel(const BYTE* row, int x, int dstBp) {
+    if (g_mvBp == 4) {
+        DWORD c = ((const DWORD*)row)[x];
+        return dstBp == 4 ? c : (WORD)(((c >> 8) & 0xF800) | ((c >> 5) & 0x07E0) | ((c >> 3) & 0x001F));
+    }
+    DWORD c = ((const WORD*)row)[x];
+    if (dstBp == 2) return c;
+    DWORD r = (c >> 11) & 31, g = (c >> 5) & 63, b = c & 31;
+    return ((r << 3 | r >> 2) << 16) | ((g << 2 | g >> 4) << 8) | (b << 3 | b >> 2);
+}
+// the player's picture scaled to the menu area of the real frame
+static void ScaleMovieFrame() {
+    BYTE* bits = *(BYTE**)g_lockReal; int pitch = *(int*)((BYTE*)g_lockReal + 4);
+    int bp = g_realBpp >= 24 ? 4 : 2;
+    if (!bits || pitch < g_realW * bp || g_realW < 640 || g_realH < 480) return;
     for (int y = 0; y < g_realH; y++) memset(bits + (size_t)y * pitch, 0, (size_t)g_realW * bp);
     int X0 = XfX(0), Y0 = XfY(0), X1 = XfX(640), Y1 = XfY(480);
     if (X0 < 0) X0 = 0;
     if (Y0 < 0) Y0 = 0;
     if (X1 > g_realW) X1 = g_realW;
     if (Y1 > g_realH) Y1 = g_realH;
-    for (int y = Y0; y < Y1; y++) {
-        int sy = (int)((y - g_xoy) / g_xsy); if (sy < 0) sy = 0; if (sy > 479) sy = 479;
-        BYTE* drow = bits + (size_t)y * pitch; const BYTE* srow = src + (size_t)sy * 640 * bp;
-        if (bp == 4) {
-            DWORD* dr = (DWORD*)drow; const DWORD* sr = (const DWORD*)srow;
-            for (int x = X0; x < X1; x++) { int sx = (int)((x - g_xox) / g_xsx); dr[x] = sx >= kMovieW ? 0 : sr[sx < 0 ? 0 : sx]; }
-        } else {
-            WORD* dr = (WORD*)drow; const WORD* sr = (const WORD*)srow;
-            for (int x = X0; x < X1; x++) { int sx = (int)((x - g_xox) / g_xsx); dr[x] = sx >= kMovieW ? 0 : sr[sx < 0 ? 0 : sx]; }
+    static int sxs[8192];
+    if (X1 > 8192) X1 = 8192;
+    for (int x = X0; x < X1; x++) { int sx = (int)((x - g_xox) / g_xsx); sxs[x] = sx < 0 ? 0 : sx > 639 ? 639 : sx; }
+    // The player draws its movies interlaced: every other row, the rows between
+    // left black. At 640x480 that is the game's look, but scaled by anything
+    // but a whole number the black rows come out uneven, so while the rows
+    // between are empty each drawn row is shown in its place too.
+    auto rowsEmpty = [](int first) {
+        for (int y = first; y < 480; y += 16) {
+            const BYTE* row = g_mvBuf + (size_t)y * g_mvPitch;
+            for (int i = 0; i < 640 * g_mvBp; i += 8 * g_mvBp)
+                if (g_mvBp == 4 ? *(const DWORD*)(row + i) != 0 : *(const WORD*)(row + i) != 0) return false;
         }
+        return true;
+    };
+    int drawn = rowsEmpty(1) ? 0 : rowsEmpty(0) ? 1 : -1;   // the rows drawn: even, odd, or all (-1)
+    static int loggedDrawn = -2, drawnLogs = 0;
+    if (loggedDrawn != drawn && drawnLogs < 6) {
+        loggedDrawn = drawn; drawnLogs++;
+        Logf("widescreen: movie picture %s\n", drawn < 0 ? "with every row drawn" : drawn ? "interlaced (odd rows): each shown twice" : "interlaced (even rows): each shown twice");
+    }
+    for (int y = Y0; y < Y1; y++) {
+        int sy = (int)((y - g_xoy) / g_xsy); sy = sy < 0 ? 0 : sy > 479 ? 479 : sy;
+        if (drawn >= 0) sy = (sy & ~1) | drawn;
+        BYTE* drow = bits + (size_t)y * pitch; const BYTE* srow = g_mvBuf + (size_t)sy * g_mvPitch;
+        if (bp == 4) { DWORD* d = (DWORD*)drow; for (int x = X0; x < X1; x++) d[x] = sxs[x] >= kMovieW ? 0 : MvPixel(srow, sxs[x], 4); }
+        else         { WORD*  d = (WORD*)drow;  for (int x = X0; x < X1; x++) d[x] = sxs[x] >= kMovieW ? 0 : (WORD)MvPixel(srow, sxs[x], 2); }
     }
     g_wsMovieFrames++;
 }
-static unsigned g_lockLogged = 0;
-static void __stdcall WrUnlock(int a) {
-    if (g_xf && g_lockInfo && g_cfg.wsMovies && !IsBadReadPtr(g_lockInfo, 8)) {
-        if (g_lockLogged < 8) { g_lockLogged++; Logf("widescreen: frame lock from 0x%06lX in the menus\n", (unsigned long)g_lockRet); }
-        if (g_lockRet == 0x5807E9 || g_lockRet == 0x574011) ScaleLockedFrame();   // movie player
+// the player's picture copied as it is to the top left of the real frame (wsMovies=0)
+static void CopyMovieFrame() {
+    BYTE* bits = *(BYTE**)g_lockReal; int pitch = *(int*)((BYTE*)g_lockReal + 4);
+    int bp = g_realBpp >= 24 ? 4 : 2;
+    if (!bits || pitch < 640 * bp || g_realH < 480) return;
+    for (int y = 0; y < 480; y++) {
+        BYTE* drow = bits + (size_t)y * pitch; const BYTE* srow = g_mvBuf + (size_t)y * g_mvPitch;
+        if (bp == g_mvBp) memcpy(drow, srow, (size_t)640 * bp);
+        else if (bp == 4) for (int x = 0; x < 640; x++) ((DWORD*)drow)[x] = MvPixel(srow, x, 4);
+        else              for (int x = 0; x < 640; x++) ((WORD*)drow)[x] = (WORD)MvPixel(srow, x, 2);
     }
-    g_lockInfo = nullptr;
-    g_tUnlock(a);
+}
+static void __stdcall WrUnlock(int a) {
+    void* info = (void*)a;
+    if (info == g_lockCopy && g_lockReal) {
+        if (g_lockMovie && g_mvBuf) {
+            if (g_cfg.wsMovies) ScaleMovieFrame(); else CopyMovieFrame();
+        }
+        info = g_lockReal;
+    }
+    g_lockReal = nullptr; g_lockMovie = false;
+    g_tUnlock((int)info);
 }
 static int g_feWantW = 0, g_feWantH = 0;          // the size the menus are meant to have (0: the game's 640x480)
 // THRASH_setvideomode(mode, pages, depth buffer): the game passes the pages its

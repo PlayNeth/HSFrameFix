@@ -128,6 +128,8 @@
 #include "src/menus.h"
 #include "src/widescreen.h"
 #include "src/nightlamps.h"
+#include "src/cars.h"
+#include "src/crashlog.h"
 #include "src/window.h"
 #include "src/portable.h"
 #include "src/threads.h"
@@ -144,6 +146,7 @@ BOOL APIENTRY DllMain(HMODULE h, DWORD reason, LPVOID reserved) {
         LoadConfig();
         OpenLog();
         g_knownExe = CheckExe();
+        InstallCrashLog();
         InstallStartupFixes();                    // (first: these run right at the game's start)
         InstallGameThreadsOneCore();
         InstallDriversFolder();
@@ -160,6 +163,8 @@ BOOL APIENTRY DllMain(HMODULE h, DWORD reason, LPVOID reserved) {
         InstallGlideMenuEffects();
         InstallWidescreen();
         InstallNightLamps();
+        InstallPursuitCars();
+        InstallCarMemory();
         InstallCloseFix();
         if (g_qEvent) StartModThread(WriterThread);
         if (g_log) StartModThread(StatsThread);
