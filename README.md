@@ -28,8 +28,8 @@ The game simulates at a fixed 64 Hz and only draws a frame after each simulation
   - VEG's 4.50 patch (SHA-1 `8e10048ebc1b962bbe5dd569b48a791eeaafab5c`). Its built-in widescreen patch is undone at startup, because this mod replaces it.
 - An **ASI loader**, such as [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
 - One of the tested renderers:
-  - **Direct3D 7**, with the `dx7a.dll` driver from Porsche Unleashed;
-  - **Glide**, through [gl2d9](https://github.com/PlayNeth/gl2d9);
+  - **Direct3D**: the game's own DirectX 6 driver (`d3da.dll`), or the DirectX 7 one from Porsche Unleashed (`dx7a.dll`);
+  - **Glide**: through a wrapper, such as [gl2d9](https://github.com/PlayNeth/gl2d9);
   - the **software renderer** (`softtria.dll`), where menus stay 640×480.
 
 It runs on Windows, and on Linux through Wine or Proton.
