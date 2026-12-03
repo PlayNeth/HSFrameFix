@@ -191,6 +191,11 @@ static const char kIniText[] =
     "; out when you pick a car for one. 1 = every car can be picked. 0 = the game's own\n"
     "pursuitAnyCar=1\n"
     "\n"
+    "; Every car and track can be picked in Single Race and Hot Pursuit, without winning\n"
+    "; them in tournaments, knockouts or pursuits first. Tournaments, knockouts, the\n"
+    "; career and the save are left as they are. 0 = the game's own\n"
+    "unlockQuickRace=1\n"
+    "\n"
     "\n"
     "[Sound]\n"
     "\n"
@@ -382,6 +387,7 @@ void LoadConfig() {
         else if (!_stricmp(key, "ws32bit"))           g_cfg.ws32bit = atoi(val);
         else if (!_stricmp(key, "hitchLog"))          g_cfg.hitchLog = atoi(val);
         else if (!_stricmp(key, "pursuitAnyCar"))     g_cfg.pursuitAnyCar = atoi(val);
+        else if (!_stricmp(key, "unlockQuickRace"))   g_cfg.unlockQuickRace = atoi(val);
         else if (!_stricmp(key, "heapMb"))            g_cfg.heapMb = atoi(val);
         else if (!_stricmp(key, "frameBufferMb"))     g_cfg.frameBufferMb = atoi(val);
         else if (!_stricmp(key, "nightLampsLog"))     g_cfg.nightLampsLog = atoi(val);

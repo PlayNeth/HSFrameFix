@@ -164,6 +164,7 @@ BOOL APIENTRY DllMain(HMODULE h, DWORD reason, LPVOID reserved) {
         InstallWidescreen();
         InstallNightLamps();
         InstallPursuitCars();
+        InstallQuickRaceUnlock();
         InstallCarMemory();
         InstallCloseFix();
         if (g_qEvent) StartModThread(WriterThread);

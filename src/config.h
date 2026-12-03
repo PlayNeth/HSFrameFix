@@ -39,6 +39,7 @@ struct Config {
     int   wsMovies         = 1;     // scale FMVs with the menus
     int   wsUnlockResolutions = 1;  // list non-4:3 display modes
     int   pursuitAnyCar    = 1;     // the cars the game keeps out of Hot Pursuit are allowed in it
+    int   unlockQuickRace  = 1;     // every car and track in Single Race and Hot Pursuit
     int   heapMb           = 64;    // the game's heap (its own: 26 MB); 0 = left alone
     int   frameBufferMb    = 8;     // the buffer a frame's geometry is built in (its own: 2 MB); 0 = left alone
     int   hitchLog         = 0;     // a hitch's lead-up written to HSFrameFix_hitch.txt

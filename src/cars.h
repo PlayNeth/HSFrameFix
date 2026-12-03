@@ -3,4 +3,5 @@
 #include "common.h"
 
 void InstallPursuitCars();
+void InstallQuickRaceUnlock();   // unlockQuickRace
 void InstallCarMemory();

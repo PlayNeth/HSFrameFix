@@ -18,6 +18,10 @@ Tested renderers:
 
 ---
 
+## 0.9.1: every car and track in Single Race and Hot Pursuit
+
+- **Every car and track in Single Race and Hot Pursuit** (`unlockQuickRace`, `[Gameplay]` section). The bonus cars and the bonus tracks had to be won in tournaments, knockouts and pursuits before they could be picked. In Single Race and Hot Pursuit they can now be picked from the start. Tournaments, knockouts, the career and the save are left as they are: what you've won there stays as it was, and the game's own awards still work. `unlockQuickRace=0` brings back the game's locks.
+
 ## 0.9.0: every car in Hot Pursuit, room for high-polygon cars, the intro movie in widescreen
 
 - **Every car can be picked for Hot Pursuit** (`pursuitAnyCar`, `[Gameplay]` section). The game greys out the Ferraris and the Mercedes when you pick a car for a pursuit. They can now be picked like any other car.

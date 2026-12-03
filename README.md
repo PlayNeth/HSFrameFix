@@ -81,6 +81,7 @@ Almost everything can be switched off or adjusted in `HSFrameFix.ini`.
 - **Glide's menu glow effects** also appear on Direct3D.
 - **Faster loading:** the loading bar is redrawn less often.
 - **Every car in Hot Pursuit:** the Ferraris and the Mercedes are no longer greyed out when you pick a car for a pursuit.
+- **Every car and track in Single Race and Hot Pursuit:** the bonus cars and bonus tracks can be picked without winning them first. Tournaments, knockouts, the career and your save are left as they are.
 - **Room for cars with many polygons:** the game's heap and the buffer it builds each frame in are larger, so add-on cars with many polygons, or a full grid of them, no longer crash it.
 - **Crash log:** if the game crashes, the log says where.
 - **Closing the window ends the game.** Alt+F4, the title-bar X or the window manager's close no longer leave the game running, or frozen, in the background. Quitting from the in-game menu is unchanged.
@@ -115,6 +116,7 @@ Almost everything can be switched off or adjusted in `HSFrameFix.ini`.
 | `nightLampReach` | `22` | How far a street lamp's light reaches, in metres. |
 | `nightScenery` | `1` | Night races on those tracks: light from windows, signs, tunnel lights and the like, the cities' street lighting, and the night sky's dim light on Aquatica; `0` = the lamps only. |
 | `pursuitAnyCar` | `1` | Every car can be picked for Hot Pursuit, the Ferraris and the Mercedes too; `0` = the game's own choice of cars. |
+| `unlockQuickRace` | `1` | Every car and track can be picked in Single Race and Hot Pursuit, the bonus ones too; tournaments, knockouts, the career and the save are left as they are. `0` = the game's own. |
 | `closeExits` | `1` | Closing the window from outside ends the game. |
 | `heapMb` | `64` | The game's heap in MB (`32` to `512`; the game's own is 26), for cars with many polygons. VEG's exe keeps its own setting. `0` = left alone. |
 | `frameBufferMb` | `8` | The buffer each frame is built in, in MB (`4` to `64`; the game's own is 2). It comes out of the heap. `0` = left alone. |
