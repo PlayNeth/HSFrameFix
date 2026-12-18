@@ -16,6 +16,7 @@ The game simulates at a fixed 64 Hz and only draws a frame after each simulation
 - [Files the mod creates](#files-the-mod-creates)
 - [Troubleshooting](#troubleshooting)
 - [Building from source](#building-from-source)
+- [How HSFrameFix is made](#how-hsframefix-is-made)
 - [License](#license)
 
 ---
@@ -161,6 +162,10 @@ The source is `HSFrameFix.cpp` and the files under `src/`: one `.cpp` for each a
 i686-w64-mingw32-g++ -std=c++17 -O2 -shared -s -static-libgcc -static-libstdc++ \
   -o HSFrameFix.asi HSFrameFix.cpp src/*.cpp -lwinmm -luser32
 ```
+
+## How HSFrameFix is made
+
+HSFrameFix is built with AI assistance for reverse engineering the game's executable and writing a good part of the code. I direct the changes, review them and test them in the actual game on Windows and Wine, with EXE checks, logging and crash diagnostics.
 
 ## License
 
